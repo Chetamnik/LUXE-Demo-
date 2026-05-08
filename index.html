@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE - Premium Fashion Store</title>
+    <style>
+        /* ============================================
+           RESET & BASE STYLES
+           Removes default browser margins/paddings
+           and sets box-sizing to border-box for all elements
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================
+           CSS CUSTOM PROPERTIES (Variables)
+           Defined on :root so they're available globally.
+           Change these to restyle the whole site quickly.
+        ============================================ */
+        :root {
+            --primary-color: #000000;        /* Main black color */
+            --secondary-color: #ffffff;      /* White background */
+            --accent-color: #0066ff;         /* Blue for badges, links */
+            --text-primary: #000000;         /* Main text color */
+            --text-secondary: #666666;       /* Muted text */
+            --text-light: #999999;           /* Even lighter text */
+            --border-color: #e5e5e5;         /* Light gray borders */
+            --bg-light: #f8f8f8;             /* Light gray background */
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); /* Smooth animation */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);   /* Small shadow */
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);  /* Medium shadow */
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);  /* Large shadow */
+        }
+
+        /* Enables smooth scrolling when clicking anchor links */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Base body styles — font, line-height, color, no horizontal scroll */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background: var(--secondary-color);
+            overflow-x: hidden;
+        }
+
+        /* Centered container with max width and horizontal padding */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ============================================
+           TYPOGRAPHY
+           clamp() makes font sizes fluid/responsive
+           between a min and max value
+        ============================================ */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        h1 { font-size: clamp(2.5rem, 5vw, 4rem); }   /* 40px → 64px */
+        h2 { font-size: clamp(2rem, 4vw, 3rem); }     /* 32px → 48px */
+        h3 { font-size: clamp(1.5rem, 3vw, 2rem); }   /* 24px → 32px */
+
+        /* Remove underline from all links, inherit color, smooth transition */
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        /* ============================================
+           NAVIGATION BAR
+           Fixed at top, slightly transparent with blur.
+           Stays on screen while scrolling.
+        ============================================ */
+        .navbar {
+            position: fixed;         /* Sticks to top of viewport */
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95); /* Semi-transparent white */
+            backdrop-filter: blur(10px);            /* Frosted glass effect */
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;           /* Always on top of other content */
+            transition: var(--transition);
+        }
+
+        /* Flex layout for navbar: logo | menu | icons */
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 72px;
+        }
+
+        /* Brand/logo text styling */
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        /* Horizontal navigation links */
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-menu a {
+            font-size: 0.95rem;
+            font-weight: 500;
+            position: relative;  /* Needed for the underline pseudo-element */
+        }
+
+        /* Animated underline effect on hover/active nav links */
+        .nav-menu a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;               /* Starts invisible (width 0) */
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        /* Expand underline to full width on hover or active state */
+        .nav-menu a:hover::after,
+        .nav-menu a.active::after {
+            width: 100%;
+        }
+
+        /* Container for right-side icons (wishlist, user, cart) */
+        .nav-icons {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /* Cart icon wrapper — used to position the count badge */
+        .cart-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Generic icon button (no background/border) */
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Blue circular badge showing wishlist item count */
+        .wishlist-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-color);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Blue circular badge showing cart item count */
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-color);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Hamburger menu button — hidden on desktop, shown on mobile */
+        .mobile-menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Three lines that form the hamburger icon */
+        .mobile-menu-toggle span {
+            width: 24px;
+            height: 2px;
+            background: var(--primary-color);
+            transition: var(--transition);
+        }
+
+        /* ============================================
+           HERO SECTION
+           Full-screen section with gradient background,
+           big title, and animated floating logo
+        ============================================ */
+        .hero {
+            position: relative;
+            height: 100vh;          /* Full viewport height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-top: 72px;       /* Offset for fixed navbar height */
+        }
+
+        /* Purple gradient background for the hero */
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: 0;
+        }
+
+        /* Giant semi-transparent "LUXE" text that moves with the cursor */
+        .animated-logo {
+            position: absolute;
+            font-size: 20vw;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.1);  /* Very subtle */
+            pointer-events: none;              /* Doesn't block mouse events */
+            transition: transform 0.1s ease-out;
+            user-select: none;                 /* Can't be selected/copied */
+        }
+
+        /* Hero text content sits above the background (z-index: 2) */
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: white;
+            max-width: 800px;
+            padding: 0 24px;
+        }
+
+        /* Hero title animates in from below on page load */
+        .hero-title {
+            margin-bottom: 24px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        /* Hero subtitle — delayed animation for staggered effect */
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease-out 0.2s backwards; /* 0.2s delay */
+        }
+
+        /* CTA buttons row — also staggered animation */
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.4s backwards; /* 0.4s delay */
+        }
+
+        /* "Scroll" indicator at the bottom of the hero */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);  /* Centered horizontally */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        /* Animated line that pulses downward to suggest scrolling */
+        .scroll-line {
+            width: 1px;
+            height: 40px;
+            background: white;
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        /* ============================================
+           BUTTONS
+           .btn is the base class.
+           .btn-primary = black button
+           .btn-secondary = transparent with white border
+        ============================================ */
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        /* Black button — lifts up slightly on hover */
+        .btn-primary {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Ghost/outline button — fills white on hover */
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: var(--primary-color);
+        }
+
+        /* ============================================
+           FEATURED COLLECTIONS SECTION
+           3-column grid of category cards
+        ============================================ */
+        .featured-collections {
+            padding: 120px 0;
+        }
+
+        /* Centered section heading */
+        .section-title {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        /* Responsive grid — columns are at least 320px wide */
+        .collections-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+        }
+
+        /* Each card is a 3:4 aspect ratio image with overlay text */
+        .collection-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 16px;
+            cursor: pointer;
+            aspect-ratio: 3/4;
+        }
+
+        /* Image wrapper fills the card */
+        .collection-image {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .collection-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;               /* Fills without distortion */
+            transition: transform 0.6s ease;
+        }
+
+        /* Zoom in the image on hover for a nice parallax effect */
+        .collection-card:hover .collection-image img {
+            transform: scale(1.1);
+        }
+
+        /* Dark gradient overlay at bottom of card for text readability */
+        .collection-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 32px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+        }
+
+        .collection-info h3 {
+            margin-bottom: 8px;
+        }
+
+        .collection-link {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* ============================================
+           NEWSLETTER SECTION
+           Light gray background, centered form
+        ============================================ */
+        .newsletter {
+            padding: 120px 0;
+            background: var(--bg-light);
+        }
+
+        .newsletter-content {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .newsletter-content h2 {
+            margin-bottom: 16px;
+        }
+
+        .newsletter-content p {
+            margin-bottom: 32px;
+            color: var(--text-secondary);
+        }
+
+        /* Side-by-side email input + button */
+        .newsletter-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 14px 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* Success/error message shown after submission */
+        .newsletter-message {
+            min-height: 24px;
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        /* ============================================
+           FOOTER
+           Black background, 4-column grid layout
+        ============================================ */
+        .footer {
+            background: var(--primary-color);
+            color: var(--secondary-color);
+            padding: 80px 0 32px;
+        }
+
+        /* Auto-fit columns — minimum 200px each */
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 48px;
+            margin-bottom: 48px;
+        }
+
+        .footer-col h4 {
+            margin-bottom: 16px;
+        }
+
+        .footer-col p {
+            opacity: 0.8;
+            line-height: 1.8;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+
+        /* Footer links are slightly faded, become full white on hover */
+        .footer-col ul li a {
+            opacity: 0.8;
+            transition: var(--transition);
+        }
+
+        .footer-col ul li a:hover {
+            opacity: 1;
+        }
+
+        /* Copyright bar at very bottom */
+        .footer-bottom {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            opacity: 0.6;
+        }
+
+        /* ============================================
+           KEYFRAME ANIMATIONS
+        ============================================ */
+
+        /* Slides element up from 30px below and fades in */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scroll indicator line pulses downward */
+        @keyframes scrollLine {
+            0%, 100% {
+                transform: scaleY(0);
+                transform-origin: top;
+            }
+            50% {
+                transform: scaleY(1);
+                transform-origin: top;
+            }
+            51% {
+                transform-origin: bottom;
+            }
+        }
+
+        /* Slides element in from the right (used for notifications/modals) */
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Slides element back out to the right */
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        /* ============================================
+           RESPONSIVE — TABLET & MOBILE (<968px)
+           Hides desktop nav, shows hamburger button,
+           stacks collection cards to 1 column
+        ============================================ */
+        @media (max-width: 968px) {
+            .nav-menu {
+                display: none; /* Hidden by default on mobile */
+            }
+
+            .mobile-menu-toggle {
+                display: flex; /* Show hamburger button */
+            }
+
+            /* When JS adds .active class, menu drops down */
+            .nav-menu.active {
+                display: flex;
+                flex-direction: column;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                right: 0;
+                background: white;
+                padding: 24px;
+                border-bottom: 1px solid var(--border-color);
+                box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            }
+
+            /* Stack cards vertically on mobile */
+            .collections-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Stack CTA buttons vertically on mobile */
+            .hero-cta {
+                flex-direction: column;
+            }
+        }
+
+        /* Slightly tighter padding on very small screens */
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 16px;
+            }
+        }
+
+        /* ============================================
+           AUTH MODAL
+           Full-screen overlay with login/register form.
+           Hidden by default, shown when user clicks profile icon.
+        ============================================ */
+        .auth-modal {
+            display: none;              /* Hidden until .active is added */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7); /* Dark overlay */
+            z-index: 10000;             /* On top of everything */
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Show the modal */
+        .auth-modal.active {
+            display: flex;
+        }
+
+        /* White card in the center of the overlay */
+        .auth-modal-content {
+            background: white;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 480px;
+            padding: 48px;
+            position: relative;
+            animation: slideInUp 0.4s ease-out; /* Slides up when opened */
+        }
+
+        /* X button to close the modal — top right corner */
+        .auth-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 36px;
+            height: 36px;
+            border: none;
+            background: var(--bg-light);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        /* Close button turns black and rotates on hover */
+        .auth-close:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        /* Login / Register tab switcher */
+        .auth-tabs {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 32px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .auth-tab {
+            padding: 12px 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+
+        /* Active tab shows black color and bottom border */
+        .auth-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* Individual form panels — hidden by default */
+        .auth-form {
+            display: none;
+        }
+
+        /* Active form panel is shown */
+        .auth-form.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Form field wrapper (label + input) */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        /* Blue glow effect when input is focused */
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.1);
+        }
+
+        /* Wrapper for password input + show/hide toggle button */
+        .password-toggle {
+            position: relative;
+        }
+
+        /* Eye icon button inside the password field */
+        .password-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Full-width black submit button */
+        .auth-submit {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 8px;
+        }
+
+        .auth-submit:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* "or continue with" divider line */
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Lines on either side of the divider text */
+        .auth-divider::before,
+        .auth-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .auth-divider::before {
+            margin-right: 16px;
+        }
+
+        .auth-divider::after {
+            margin-left: 16px;
+        }
+
+        /* Row of social login buttons (Google, Facebook) */
+        .social-login {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Each social button — outlined, fills on hover */
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .social-btn:hover {
+            border-color: var(--primary-color);
+            background: var(--bg-light);
+        }
+
+        /* "Forgot password?" link aligned to the right */
+        .forgot-password {
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        .forgot-password a {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        /* Simple fade in animation (opacity 0 → 1) */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Slide up + fade in (used for modal card) */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stack social buttons vertically on very small screens */
+        @media (max-width: 640px) {
+            .auth-modal-content {
+                padding: 32px 24px;
+            }
+
+            .social-login {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================================
+         NAVIGATION BAR
+         Fixed at the top. Contains: Logo | Nav Links | Icons
+         Nav links hide on mobile and appear via hamburger toggle.
+    ============================================================ -->
+    <nav class="navbar">
+        <div class="container">
+            <!-- Brand logo links back to homepage -->
+            <a href="index.html" class="logo" data-cms="brand-name">LUXE</a>
+
+            <!-- Desktop navigation links -->
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="blog.html">Blog</a></li>
+            </ul>
+
+            <!-- Right-side icon buttons -->
+            <div class="nav-icons">
+
+                <!-- Wishlist icon with item count badge -->
+                <a href="wishlist.html" class="icon-btn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    <!-- Count is updated dynamically by updateWishlistCount() -->
+                    <span class="wishlist-count">0</span>
+                </a>
+
+                <!-- User profile icon — opens auth modal if not logged in,
+                     shows avatar if logged in -->
+                <button class="icon-btn" id="authBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="authIcon">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <!-- Avatar image shown instead of icon when user is logged in -->
+                    <img id="userAvatar" style="display:none; width:32px; height:32px; border-radius:50%; object-fit:cover;">
+                </button>
+
+                <!-- Cart icon links to cart page, shows item count badge -->
+                <a href="cart.html" class="cart-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <!-- Count is updated dynamically by updateCartCount() -->
+                    <span class="cart-count">0</span>
+                </a>
+
+                <!-- Hamburger button — only visible on mobile screens -->
+                <button class="mobile-menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================================
+         HERO SECTION
+         Full-screen section with animated gradient background.
+         The giant "LUXE" text in the background follows the cursor.
+         data-cms-banners="home_top" is a CMS placeholder for banner ads.
+    ============================================================ -->
+    <section class="hero">
+        <!-- CMS banner slot — content injected by cms-loader.js -->
+        <div data-cms-banners="home_top"></div>
+
+        <!-- Gradient background + the big animated watermark text -->
+        <div class="hero-background">
+            <div class="animated-logo">LUXE</div>
+        </div>
+
+        <!-- Main hero text and CTA buttons -->
+        <div class="hero-content">
+            <!-- data-cms attributes allow CMS to replace this text -->
+            <h1 class="hero-title" data-cms="hero-title">Elevate Your Style</h1>
+            <p class="hero-subtitle" data-cms="hero-subtitle">Discover premium fashion that defines you</p>
+            <div class="hero-cta">
+                <a href="shop.html" class="btn btn-primary" data-cms="hero-button">Explore Collection</a>
+                <!-- Smooth scrolls to the newsletter section below -->
+                <a href="#newsletter" class="btn btn-secondary">Subscribe</a>
+            </div>
+        </div>
+
+        <!-- Animated scroll down indicator at bottom of hero -->
+        <div class="scroll-indicator">
+            <span>Scroll</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         FEATURED COLLECTIONS SECTION
+         3 cards: Women's, Men's, Accessories.
+         Images from Unsplash. Cards zoom on hover.
+    ============================================================ -->
+    <section class="featured-collections">
+        <div class="container">
+            <h2 class="section-title">Featured Collections</h2>
+            <div class="collections-grid">
+
+                <!-- Women's Collection card -->
+                <div class="collection-card">
+                    <div class="collection-image">
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&h=1000&fit=crop" alt="Women's Collection">
+                    </div>
+                    <div class="collection-info">
+                        <h3>Women's Collection</h3>
+                        <a href="shop.html?category=women" class="collection-link">Shop Now →</a>
+                    </div>
+                </div>
+
+                <!-- Men's Collection card -->
+                <div class="collection-card">
+                    <div class="collection-image">
+                        <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=800&h=1000&fit=crop" alt="Men's Collection">
+                    </div>
+                    <div class="collection-info">
+                        <h3>Men's Collection</h3>
+                        <a href="shop.html?category=men" class="collection-link">Shop Now →</a>
+                    </div>
+                </div>
+
+                <!-- Accessories card -->
+                <div class="collection-card">
+                    <div class="collection-image">
+                        <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800&h=1000&fit=crop" alt="Accessories">
+                    </div>
+                    <div class="collection-info">
+                        <h3>Accessories</h3>
+                        <a href="shop.html?category=accessories" class="collection-link">Shop Now →</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Middle CMS banner slot — content injected by cms-loader.js -->
+    <div data-cms-banners="home_middle"></div>
+
+    <!-- ============================================================
+         NEWSLETTER SECTION
+         Simple email capture form.
+         On submit, shows a success message for 3 seconds.
+    ============================================================ -->
+    <section class="newsletter" id="newsletter">
+        <div class="container">
+            <div class="newsletter-content">
+                <h2>Stay Updated</h2>
+                <p>Subscribe to receive exclusive offers and latest collections</p>
+                <!-- Form submission handled by JS below -->
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="Enter your email" required>
+                    <button type="submit" class="btn btn-primary">Subscribe</button>
+                </form>
+                <!-- Success/error message injected here by JS -->
+                <div class="newsletter-message"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         AUTH MODAL
+         Appears when user clicks the profile icon in the navbar.
+         Contains two tabs: Login and Register.
+         Each form posts to auth.php on the backend.
+    ============================================================ -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-modal-content">
+
+            <!-- Close button (top-right X) -->
+            <button class="auth-close" id="authClose">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+
+            <!-- Tab switcher: Login | Register -->
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Login</div>
+                <div class="auth-tab" data-tab="register">Register</div>
+            </div>
+
+            <!-- LOGIN FORM — active by default -->
+            <form class="auth-form active" id="loginForm">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="loginPassword" placeholder="Enter your password" required>
+                        <!-- Eye button toggles password visibility -->
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('loginPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <!-- Link to password reset (not yet implemented) -->
+                <div class="forgot-password">
+                    <a href="#">Forgot password?</a>
+                </div>
+                <button type="submit" class="auth-submit">Login</button>
+                <div class="auth-divider">or continue with</div>
+                <!-- Social login buttons -->
+                <div class="social-login">
+                    <button type="button" class="social-btn" data-provider="google">
+                        <!-- Google SVG logo (multi-color paths) -->
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Google
+                    </button>
+                    <button type="button" class="social-btn" data-provider="facebook">
+                        <!-- Facebook SVG logo -->
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        Facebook
+                    </button>
+                </div>
+            </form>
+
+            <!-- REGISTER FORM — hidden until user clicks Register tab -->
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="registerPassword" placeholder="Create a password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('registerPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <div class="password-toggle">
+                        <input type="password" id="confirmPassword" placeholder="Confirm your password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePassword('confirmPassword')">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="auth-submit">Create Account</button>
+                <div class="auth-divider">or continue with</div>
+                <div class="social-login">
+                    <button type="button" class="social-btn" data-provider="google">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Google
+                    </button>
+                    <button type="button" class="social-btn" data-provider="facebook">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                        Facebook
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- ============================================================
+         FOOTER
+         Black background, 4-column grid: brand info, shop, 
+         company links, support links. Copyright bar at bottom.
+    ============================================================ -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <h4>LUXE</h4>
+                    <p>Premium fashion for the modern individual</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Shop</h4>
+                    <ul>
+                        <li><a href="shop.html?category=women">Women</a></li>
+                        <li><a href="shop.html?category=men">Men</a></li>
+                        <li><a href="shop.html?category=accessories">Accessories</a></li>
+                        <li><a href="shop.html">All Products</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Company</h4>
+                    <ul>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                        <li><a href="careers.html">Careers</a></li>
+                        <li><a href="press.html">Press</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="shipping.html">Shipping</a></li>
+                        <li><a href="returns.html">Returns</a></li>
+                        <li><a href="faq.html">FAQ</a></li>
+                        <li><a href="size-guide.html">Size Guide</a></li>
+                    </ul>
+                </div>
+            </div>
+            <!-- Copyright notice -->
+            <div class="footer-bottom">
+                <p>&copy; 2026 LUXE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ============================================================
+        // UTILITY: showNotification(message, type)
+        // Creates a floating toast notification, appends it to body,
+        // shows it after 10ms (allows CSS transition to trigger),
+        // then removes it after 3 seconds.
+        // ============================================================
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => notification.classList.add('show'), 10);
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================================
+        // CART COUNT: updateCartCount()
+        // Fetches current cart from cart.php?action=get,
+        // sums up all item quantities, and updates all .cart-count
+        // elements in the DOM.
+        // ============================================================
+        async function updateCartCount() {
+            try {
+                const response = await fetch('cart.php?action=get');
+                const result = await response.json();
+                const count = result.success
+                    ? result.items.reduce((sum, item) => sum + item.quantity, 0)
+                    : 0;
+                const cartCount = document.querySelectorAll('.cart-count');
+                cartCount.forEach(el => { el.textContent = count; });
+            } catch (error) {
+                console.error('Error updating cart count:', error);
+            }
+        }
+
+        // ============================================================
+        // DOMContentLoaded — runs after the HTML is fully parsed.
+        // Sets up all event listeners and initializes dynamic features.
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Initialize counts in the navbar badges
+            updateCartCount();
+            updateWishlistCount();
+
+            // --------------------------------------------------------
+            // ANIMATED LOGO: follows mouse cursor inside hero section.
+            // Calculates offset from center and applies a subtle
+            // CSS transform to give a parallax/depth effect.
+            // --------------------------------------------------------
+            const animatedLogo = document.querySelector('.animated-logo');
+            const hero = document.querySelector('.hero');
+
+            if (animatedLogo && hero) {
+                hero.addEventListener('mousemove', (e) => {
+                    const rect = hero.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    // Divide by 20 to create a subtle movement (not 1:1 with cursor)
+                    const moveX = (x - rect.width / 2) / 20;
+                    const moveY = (y - rect.height / 2) / 20;
+
+                    animatedLogo.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                });
+            }
+
+            // --------------------------------------------------------
+            // NEWSLETTER FORM
+            // Prevents default form submission, shows a success message
+            // for 3 seconds, then clears it.
+            // --------------------------------------------------------
+            const newsletterForm = document.getElementById('newsletterForm');
+            if (newsletterForm) {
+                newsletterForm.addEventListener('submit', (e) => {
+                    e.preventDefault(); // Stop page reload
+                    const email = e.target.querySelector('input[type="email"]').value;
+                    const messageEl = document.querySelector('.newsletter-message');
+
+                    setTimeout(() => {
+                        messageEl.textContent = 'Thank you for subscribing!';
+                        messageEl.style.color = '#0066ff';
+                        e.target.reset(); // Clear the input field
+
+                        setTimeout(() => {
+                            messageEl.textContent = ''; // Clear message after 3s
+                        }, 3000);
+                    }, 500);
+                });
+            }
+
+            // --------------------------------------------------------
+            // MOBILE MENU TOGGLE
+            // Adds/removes the .active class on .nav-menu which
+            // triggers the CSS dropdown to show/hide.
+            // --------------------------------------------------------
+            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+            const navMenu = document.querySelector('.nav-menu');
+
+            if (mobileMenuToggle && navMenu) {
+                mobileMenuToggle.addEventListener('click', () => {
+                    navMenu.classList.toggle('active');
+                });
+            }
+
+            // --------------------------------------------------------
+            // SMOOTH SCROLL
+            // Makes all anchor links (href="#...") scroll smoothly
+            // instead of jumping instantly.
+            // --------------------------------------------------------
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // --------------------------------------------------------
+            // WISHLIST COUNT: updateWishlistCount()
+            // Fetches wishlist from wishlist.php?action=get,
+            // counts total items, updates all .wishlist-count elements.
+            // --------------------------------------------------------
+            async function updateWishlistCount() {
+                try {
+                    const response = await fetch('wishlist.php?action=get');
+                    const result = await response.json();
+                    const count = result.success ? result.items.length : 0;
+                    const wishlistCount = document.querySelectorAll('.wishlist-count');
+                    wishlistCount.forEach(el => { el.textContent = count; });
+                } catch (error) {
+                    console.error('Error updating wishlist count:', error);
+                }
+            }
+
+            // --------------------------------------------------------
+            // NAVBAR SCROLL EFFECT
+            // Adds a shadow to the navbar when user scrolls down
+            // more than 100px, removes it near the top.
+            // --------------------------------------------------------
+            let lastScroll = 0;
+            const navbar = document.querySelector('.navbar');
+
+            window.addEventListener('scroll', () => {
+                const currentScroll = window.pageYOffset;
+
+                if (currentScroll > 100) {
+                    navbar.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)';
+                } else {
+                    navbar.style.boxShadow = 'none';
+                }
+
+                lastScroll = currentScroll;
+            });
+        });
+
+        // ============================================================
+        // AUTH MODAL — OPEN
+        // Opens the login/register modal when user clicks the
+        // profile icon (#authBtn). Also locks page scrolling.
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const authModal = document.getElementById('authModal');
+            const authBtn = document.getElementById('authBtn');
+            const authClose = document.getElementById('authClose');
+
+            if (authBtn && authModal) {
+                authBtn.addEventListener('click', () => {
+                    authModal.classList.add('active'); // Show the modal
+                    document.body.style.overflow = 'hidden'; // Prevent background scroll
+                });
+            }
+        });
+
+        // ============================================================
+        // AUTH MODAL — CLOSE (X button)
+        // Removes .active class, restores page scrolling.
+        // ============================================================
+        if (authClose) {
+            authClose.addEventListener('click', () => {
+                authModal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+        }
+
+        // ============================================================
+        // AUTH MODAL — CLOSE (clicking outside)
+        // If user clicks the dark backdrop (not the white card),
+        // the modal closes.
+        // ============================================================
+        if (authModal) {
+            authModal.addEventListener('click', (e) => {
+                if (e.target === authModal) { // Only if clicking the overlay itself
+                    authModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        }
+
+        // ============================================================
+        // AUTH TABS — Login / Register switcher
+        // Clicking a tab: activates that tab visually,
+        // hides the other form, shows the matching form.
+        // ============================================================
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const authForms = document.querySelectorAll('.auth-form');
+
+        authTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab; // "login" or "register"
+
+                // Deactivate all tabs, activate clicked one
+                authTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                // Hide all forms, show the matching one
+                authForms.forEach(form => {
+                    form.classList.remove('active');
+                    if (form.id === tabName + 'Form') {
+                        form.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // ============================================================
+        // LOGIN FORM SUBMIT
+        // Sends email + password to auth.php via POST (JSON).
+        // On success: shows notification, tracks analytics event,
+        // closes modal, reloads page after 1 second.
+        // On failure: shows error message from server.
+        // ============================================================
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = e.target.querySelector('input[type="email"]').value;
+            const password = e.target.querySelector('#loginPassword').value;
+
+            try {
+                const response = await fetch('auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login', email, password })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Logged in'); // "Logged in!"
+                    window.LuxeAnalytics.trackLogin(); // Fire analytics event
+                    authModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                    setTimeout(() => location.reload(), 1000); // Reload after 1s
+                } else {
+                    showNotification('Error: ' + data.message); // "Error: ..."
+                }
+            } catch (error) {
+                showNotification('Server connection error'); // "Server connection error"
+            }
+        });
+
+        // ============================================================
+        // REGISTER FORM SUBMIT
+        // Validates that passwords match, then sends full_name +
+        // email + password to auth.php via POST (JSON).
+        // On success: shows notification, tracks analytics event,
+        // closes modal, reloads page.
+        // ============================================================
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = e.target.querySelector('input[type="text"]').value;
+            const email = e.target.querySelector('input[type="email"]').value;
+            const password = e.target.querySelector('#registerPassword').value;
+            const confirmPassword = e.target.querySelector('#confirmPassword').value;
+
+            // Client-side password match validation
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match'); // "Passwords don't match!"
+                return;
+            }
+
+            try {
+                const response = await fetch('auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'register', full_name: fullName, email, password })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    showNotification('Registration successful'); // "Registration successful!"
+                    window.LuxeAnalytics.trackRegistration(); // Fire analytics event
+                    authModal.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showNotification('Error: ' + data.message);
+                }
+            } catch (error) {
+                showNotification('Server connection error');
+            }
+        });
+
+        // ============================================================
+        // togglePassword(inputId)
+        // Toggles a password field between type="password" (hidden)
+        // and type="text" (visible). Called by the eye icon buttons.
+        // ============================================================
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // ============================================================
+        // checkAuth()
+        // On page load, checks if the user is already logged in by
+        // calling auth.php?action=check.
+        // If logged in: hides the generic user icon, shows the user's
+        // avatar image, and changes the button behavior to show
+        // a profile name instead of opening the auth modal.
+        // ============================================================
+        async function checkAuth() {
+            try {
+                const response = await fetch('auth.php?action=check');
+                const data = await response.json();
+
+                if (data.logged_in && data.user) {
+                    const authBtn = document.getElementById('authBtn');
+                    const authIcon = document.getElementById('authIcon');
+                    const userAvatar = document.getElementById('userAvatar');
+
+                    if (authIcon && userAvatar) {
+                        authIcon.style.display = 'none';         // Hide default icon
+                        userAvatar.src = data.user.avatar;       // Set avatar image URL
+                        userAvatar.style.display = 'block';      // Show avatar
+                    }
+
+                    // Replace modal-opening behavior with a simple profile alert
+                    if (authBtn) {
+                        authBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            alert('Profile: ' + data.user.full_name); // "Profile: [name]"
+                        };
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking auth:', error);
+            }
+        }
+
+        // Run auth check immediately when script executes
+        checkAuth();
+    </script>
+
+    <!-- analytics-tracker.js — tracks page views and user events -->
+    <script src="analytics-tracker.js"></script>
+
+    <!-- Google Sign-In SDK — loaded asynchronously for OAuth -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <!-- Facebook SDK — loaded asynchronously for FB Login -->
+    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
+
+    <!-- auth.js — additional authentication helper functions -->
+    <script src="js/auth.js"></script>
+
+    <!-- cms-loader.js — fills in data-cms and data-cms-banners slots -->
+    <script src="cms-loader.js"></script>
+
+</body>
+</html>
